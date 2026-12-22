@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Crack Yearbook 2026 · 주유소
 // @namespace    crack-yearbook-local
-// @version      1.7.1
+// @version      1.7.2
 // @description  크랙 연말결산 · 내 브라우저에서만 집계
 // @match        https://crack.wrtn.ai/*
 // @run-at       document-idle
@@ -26,7 +26,7 @@ style.textContent+=' .persona summary{cursor:pointer;font-weight:bold;margin:16p
 style.textContent+='.yb-backup{padding:16px;border:1px dashed var(--line);border-radius:16px;background:var(--white)}.yb-backup .merge-actions,.problem .outline{margin-top:10px}.problem .outline{margin-right:8px}#save-state{color:#4e4199;font-weight:700}';
 root.append(style);const panel=document.createElement('div');panel.className='yb-panel';panel.hidden=true;root.append(panel);
 const launch=document.createElement('button');launch.className='yb-launch';launch.textContent='2026 YEARBOOK';root.append(launch);
-const close=document.createElement('button');close.className='yb-close';close.textContent='닫기 ×';panel.innerHTML="<header class=\"masthead\"><a class=\"wordmark\" href=\"#\"><span class=\"spark\">✳</span> CRACK YEARBOOK <span class=\"edition\">2026</span></a><span class=\"quiet\">v1.7.1 · 내 기기에서만 집계</span></header>\n<main>\n<section id=\"intro\" class=\"hero\">\n  <div><p class=\"kicker\">MY STORY ARCHIVE</p><h1>2026,<br><em>나의 이야기</em><br>보관소<span class=\"accent\">.</span></h1><p class=\"lead\">새로운 세계에 들어가고, 밤이 깊도록 이야기를 이어 갔던 나의 크랙 기록.</p>\n    <div id=\"scan-options\" class=\"options\">\n      <label class=\"check\"><input id=\"creators\" type=\"checkbox\"> 제작자 정보 추가 조회 <small>선택 · 작품별 상세 API 확인</small></label>\n      <label class=\"check\"><input id=\"crackers\" type=\"checkbox\"> 크래커 사용량도 집계하기 <small>선택 · 더 오래 걸려요</small></label>\n      <label class=\"check\"><input id=\"p-extra\" type=\"checkbox\" checked> 방 프로필로 페소 추정 <small>전체 집계용 · 방당 최대 1회, 처음 3개에서 정보가 없으면 종료</small></label>\n<label class=\"small\" for=\"call-names\">AI 답변 속 이름 빈도 · 선택 사항</label>\n<textarea id=\"call-names\" autocomplete=\"off\" maxlength=\"500\" rows=\"3\" placeholder=\"한유리, 유리, 율&#10;유나\" style=\"display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;color:#29243b;font:inherit;resize:vertical\"></textarea>\n<p class=\"small\">페소 순위만 보려면 비워 두세요. AI가 쓴 이름도 세려면 한 줄에 한 사람씩, 대표 이름과 별명을 쉼표로 나눠 입력해 주세요. 회색 예시는 집계되지 않아요. 이름 빈도는 공유 카드와 익명 통계에서 제외돼요.</p>\n<p class=\"small\" role=\"alert\" id=\"call-error\"></p>\n<p class=\"small\">첫 방 완료 후, 이후 10개 방마다 자동 저장합니다. 일시정지와 오류 때도 완료한 방까지 저장해요. 한 탭에서만 실행해 주세요.</p>\n<button class=\"primary\" id=\"resume\">이어하기 · 변경된 방 갱신</button>\n<button class=\"outline\" id=\"scan\">처음부터 새로 집계 <span>↗</span></button>\n      <div class=\"yb-backup\"><p role=\"status\" id=\"resume-notice\"></p>\n<strong>내 진행 기록</strong>\n<p class=\"small\">이어하기는 저장된 검색 이름과 옵션을 사용해요. 새로 시작하면 이 계정의 저장본을 교체합니다. 이어하기 JSON에는 방 제목, ID, 시각, 페소 및 검색 이름이 담겨요. 개인 보관용이며 공유하지 마세요.</p>\n<div class=\"merge-actions\"><button class=\"outline\" id=\"partial\">저장분 결산 보기</button><button class=\"outline\" id=\"backup\">이어하기 JSON 저장</button><button class=\"outline\" id=\"restore\">이어하기 JSON 불러오기</button><button class=\"textbtn\" id=\"forget\">저장본 삭제</button></div>\n<input type=\"file\" accept=\".json,application/json\" id=\"resume-file\" hidden></div>\n<button class=\"outline\" id=\"import-replay\">기존 리캡 JSON 불러오기</button><input type=\"file\" accept=\".json,application/json\" id=\"import-file\" hidden>\n      <button class=\"outline\" id=\"sample\">샘플 미리보기</button>\n      <button class=\"textbtn\" id=\"diagnose\">페르소나 상세 진단 · v1.7.1</button>\n      <p id=\"source-status\" class=\"small\"></p>\n    </div>\n  </div>\n  <div class=\"cover\" aria-hidden=\"true\"><div class=\"cover-top\"><span>STORY ARCHIVE</span><span>✳</span></div><div class=\"cover-orbit\"><i></i><b>✳</b><i></i></div><div class=\"cover-year\">20<br>26<span>!</span></div><div class=\"cover-bottom\">MY YEAR<br>IN STORIES <span>↗</span></div></div>\n</section>\n<section id=\"progress\" class=\"panel progress\" hidden><div><p class=\"kicker\">READING YOUR YEAR</p><h2 id=\"progress-text\">준비 중…</h2><p id=\"progress-detail\" class=\"small\" role=\"status\"></p><p id=\"save-state\" role=\"status\" class=\"small\"></p><div id=\"progress-track\" class=\"track\"><i></i></div><p class=\"small\">집계 중 크랙 탭을 닫거나 새로고침하지 마세요. 원본 메시지는 저장하거나 제3자 서버에 보내지 않습니다.</p></div><button id=\"cancel\" class=\"outline\">저장하고 일시정지</button></section>\n<section id=\"problem\" class=\"panel problem\" hidden><h2>집계 안내</h2><p id=\"error-text\" role=\"alert\"></p><button id=\"retry\" class=\"outline\">처음으로</button><button class=\"outline\" id=\"quick-resume\">이어하기</button><button class=\"outline\" id=\"quick-partial\">저장분 보기</button><button class=\"outline\" id=\"quick-save\">이어하기 JSON 저장</button></section>\n<section id=\"diagnostic\" class=\"panel\" hidden><p class=\"kicker\">PERSONA · FIELD CHECK</p><h2>페르소나 상세 진단 · v1.7.1</h2><p class=\"lead\" id=\"diagnostic-result\"></p><p id=\"preview-private\" class=\"small\"></p><p class=\"small\">진단은 체크 여부와 관계없이 최근 최대 3개 방의 상세 정보를 조회해요. 이 파일은 방과 사용자 메시지 응답의 필드명과 자료형만 포함해요. 계정 ID, 토큰, 대화 내용, 이름, URL 등의 값은 포함하지 않아요. 보내기 전 파일을 직접 열어 확인해도 돼요.</p><div class=\"diagnostic-actions\"><button id=\"save-diagnostic\" class=\"primary\">구조 진단 JSON 저장</button><button id=\"diagnostic-home\" class=\"outline\">처음으로</button></div></section>\n<div id=\"results\" hidden>\n  <div class=\"result-head\"><div><p class=\"kicker\">STORY ARCHIVE / 2026</p><h2>나의 이야기 기록<span class=\"accent\">.</span></h2><p id=\"report-period\" class=\"small\"></p></div><button id=\"reset\" class=\"outline\">처음으로</button></div>\n  <div id=\"warnings\" class=\"warning\" hidden></div>\n  <div class=\"metrics\">\n    <article class=\"metric primary-metric\"><p>내가 보낸 메시지</p><strong id=\"total\">—</strong><span>TURN(S)</span><div class=\"stamp\">✳</div></article>\n    <article class=\"metric\"><p>대화한 날</p><strong id=\"active\">—</strong><span>DAY(S)</span></article>\n    <article class=\"metric\"><p>대화한 캐릭터 그룹</p><strong id=\"character-count\">—</strong><span id=\"character-unit\">GROUP(S)</span></article>\n  </div>\n  <section class=\"panel peak-panel\"><div><p class=\"kicker\">가장 뜨거웠던 하루</p><h3 id=\"peak-day\">—</h3><p id=\"peak-day-count\" class=\"peak-count\"></p></div><div class=\"peak-stamp\">2026<br>♥</div></section>\n  <div class=\"twocol\" id=\"session-section\">\n    <section class=\"panel\"><div class=\"section-head\"><div><p class=\"kicker\">몰입 기록</p><h3>한 번 시작하면?</h3></div><span class=\"subtle\">SESSION</span></div>\n      <div class=\"stat-grid\"><div><p>한 세션당 중앙값</p><strong id=\"median-turns\">—</strong></div><div><p>1시간 내 최다</p><strong id=\"max-window\">—</strong></div><div><p>가장 길게 이어진 세션</p><strong id=\"longest\">—</strong></div><div><p>자정을 건넌 세션</p><strong id=\"midnight\">—</strong></div></div>\n      <p class=\"small\">메시지 사이 간격이 30분 이상이면 새 세션으로 구분해요. 세션 길이는 첫 메시지와 마지막 메시지의 시간 차이이며 실제 사용 시간은 아니에요.</p>\n    </section>\n    <section class=\"panel\"><div class=\"section-head\"><div><p class=\"kicker\">대화의 온도</p><h3>짧게, 또는 길게.</h3></div><span class=\"subtle\">TURN / SESSION</span></div><div id=\"session-bars\" class=\"distribution\"></div><p class=\"small\">1~5턴, 6~20턴, 21턴 이상 세션의 분포예요.</p><div class=\"night-note\"><strong id=\"night-percentage\">—</strong><div>자정~새벽 6시 이전에 보낸 메시지 비율</div></div></section>\n  </div>\n  <section class=\"panel story-panel\" id=\"origin-section\"><div class=\"section-head\"><div><p class=\"kicker\">이야기의 시작과 이어쓰기</p><h3>새 세계, 오래된 세계.</h3></div><span class=\"subtle\">ROOMS</span></div>\n    <div class=\"story-counts\"><div><strong id=\"new-rooms\">—</strong><p>2026년에 만들어진 방</p></div><div><strong id=\"old-rooms\">—</strong><p>2026년 전에 만들어진 방</p></div><div><strong id=\"unknown-rooms\">—</strong><p>방 생성일 미확인</p></div></div><div class=\"stacked\" id=\"story-stack\"></div><p class=\"small\">올해 메시지를 보낸 방을 방 생성일 기준으로 나눠요. 분기 방도 별도 방입니다.</p>\n  </section>\n  <section class=\"panel character-panel\"><div class=\"section-head\"><div><p class=\"kicker\">나의 최애 기록</p><h3>올해의 캐릭터</h3></div><span class=\"subtle\">TURN / CHARACTER</span></div>\n    <p class=\"small\" id=\"character-note\"></p>\n    <div id=\"character-coverage\" class=\"character-coverage\"></div>\n    <div class=\"merge-tools\">\n      <label class=\"merge-label\">이름 검색<input type=\"search\" id=\"character-search\" placeholder=\"캐릭터 / 작품 이름\"></label>\n      <label class=\"merge-label\">통합 또는 변경할 이름<input type=\"text\" id=\"merge-name\" maxlength=\"90\" placeholder=\"예: 안주한\"></label>\n      <div class=\"merge-actions\"><button class=\"primary\" id=\"merge-selected\" disabled>선택한 그룹 이름 변경/합치기</button><button class=\"outline\" id=\"reset-groups\">원래 그룹으로 초기화</button></div>\n      <p id=\"merge-status\" class=\"small\" role=\"status\"></p>\n    </div>\n    <ol id=\"character-list\" class=\"ranklist character-list\"></ol><p class=\"small\">여러 작품에서 동일 캐릭터를 만났다면 체크 후 이름을 입력해 합쳐 주세요. 선택한 그룹의 턴 수가 합산됩니다.</p>\n  </section>\n  <section class=\"panel creator-panel\"><div class=\"section-head\"><div><p class=\"kicker\">작품 너머의 취향</p><h3>올해의 제작자</h3></div><span class=\"subtle\">TURN / CREATOR</span></div>\n    <p id=\"creator-note\" class=\"small\"></p><div id=\"creator-coverage\" class=\"character-coverage\"></div>\n    <ol id=\"creator-list\" class=\"ranklist\"></ol>\n    <details class=\"creator-details\"><summary>제작자 직접 지정하기</summary><p class=\"small\">작품별로 제작자를 지정해 합산할 수 있어요. 캐릭터 통합과는 별도로 원래 작품 단위로 계산합니다.</p>\n      <div class=\"merge-tools\"><label class=\"merge-label\">작품 이름 검색<input type=\"search\" id=\"creator-search\" placeholder=\"대표 방 / 작품 이름\"></label>\n        <label class=\"merge-label\">기존 제작자 선택<select id=\"creator-target\"><option value=\"\">새 제작자 이름 입력</option></select></label>\n        <label class=\"merge-label\">새 제작자 이름<input id=\"creator-name\" maxlength=\"90\" placeholder=\"예: 329님\"></label>\n        <div class=\"merge-actions\"><button id=\"creator-assign\" class=\"primary\" disabled>선택 작품에 제작자 지정</button><button id=\"creator-clear\" class=\"outline\" disabled>선택 작품의 제작자 해제</button><button id=\"creator-reset\" class=\"outline\">제작자 지정 초기화</button></div>\n        <p id=\"creator-status\" class=\"small\" role=\"status\"></p>\n      </div>\n      <ol id=\"creator-work-list\" class=\"ranklist character-list\"></ol>\n    </details>\n  </section>\n  <section class=\"panel\" id=\"mentions\" hidden><p class=\"kicker\">이름을 불러 줘</p><h3>AI 답변에 등장한 이름</h3><p class=\"small\" id=\"call-summary\"></p><ol id=\"call-list\" class=\"ranklist\"></ol><p class=\"small\">모든 방의 대사와 서술을 함께 세요. 한 답변에 같은 사람의 이름이 여러 번 나와도 답변 수는 한 번만 올라가요. 겹치는 이름은 같은 위치에서 긴 이름을 우선해요. ‘유리창’처럼 다른 단어에 포함된 경우도 세며, {user}로 남은 표시는 이름에 더하지 않아요.</p></section>\n<section class=\"panel persona\"><div class=\"section-head\"><div><p class=\"kicker\">나의 또 다른 이름</p><h3>올해의 페르소나</h3></div><span id=\"persona-badge\" class=\"subtle\">구조 확인 필요</span></div>\n    <p id=\"p-summary\" class=\"small\"></p>\n<p class=\"small\">내가 보낸 1턴을 1회로 세고 같은 이름은 합쳐요. 방 설정은 현재 채팅 프로필 이름으로 과거 사용량을 추정해요. 직접 입력한 항목은 입력값을 우선해요. 중간에 페소를 바꾼 경우 실제와 다를 수 있어요.</p>\n<details id=\"p-edit\"><summary>방별 페소 확인 · 직접 묶기</summary>\n<p class=\"small\">검색 결과에 보이는 항목에만 적용돼요. 비워서 적용하면 분류를 해제해요. 새로고침하면 사라집니다.</p>\n<div class=\"p-tools\"><input id=\"p-filter\" placeholder=\"작품 또는 방 제목 검색\"><label><input type=\"checkbox\" id=\"p-missing\" checked> 미분류만</label><input id=\"p-name\" maxlength=\"60\" placeholder=\"페소 이름\" list=\"p-names\"><datalist id=\"p-names\"></datalist><button class=\"outline\" id=\"p-apply\">검색 결과에 적용</button><button class=\"outline\" id=\"p-undo\" disabled>되돌리기</button></div>\n<div id=\"p-rows\"></div></details>\n<button class=\"textbtn\" id=\"persona-diagnose\">페르소나 상세 진단 · v1.7.1</button>\n<ol id=\"persona-list\" class=\"ranklist\" hidden></ol>\n  </section>\n  <section id=\"cash-section\" class=\"panel cash\" hidden><div><p class=\"kicker\">CRACKERS</p><h3>올해 사용한 크래커</h3><p class=\"small\">조회된 차감 내역을 합산한 추정치 · 결제 금액이 아니에요.</p></div><strong id=\"cash\">—</strong></section>\n  <section class=\"panel share\"><div><p class=\"kicker\">MY YEARBOOK CARD</p><h3>올해를 한 장에.</h3><p class=\"lead\">내 마음에 드는 색으로 이야기 보관증을 꾸며 보세요. 4:5 비율 PNG로 저장할 수 있어요.</p>\n    <label class=\"theme-label\">카드 테마</label>\n    <div class=\"themes\" role=\"group\" aria-label=\"카드 테마\">\n      <button class=\"theme-choice\" data-theme=\"juhan-blue\" aria-pressed=\"true\"><i class=\"swatch juhan-blue\"></i>주한블루</button>\n      <button class=\"theme-choice\" data-theme=\"juyuso-pink\" aria-pressed=\"false\"><i class=\"swatch juyuso-pink\"></i>주유소핑크</button>\n      <button class=\"theme-choice\" data-theme=\"yuri-black\" aria-pressed=\"false\"><i class=\"swatch yuri-black\"></i>유리블랙</button>\n    </div>\n    <label class=\"check\" id=\"share-character-label\" hidden><input type=\"checkbox\" id=\"share-character\"> 최애 캐릭터 이름 표시</label>\n    <label class=\"check\" id=\"share-creator-label\" hidden><input type=\"checkbox\" id=\"share-creator\"> 최애 제작자 이름 표시</label>\n    <label class=\"check\" id=\"share-persona-label\" hidden><input type=\"checkbox\" id=\"share-persona\"> 페르소나 이름 표시</label>\n    <label class=\"check\" id=\"share-cash-label\" hidden><input type=\"checkbox\" id=\"share-cash\"> 크래커 사용량 표시</label>\n    <button id=\"save-png\" class=\"primary\">PNG 저장 <span>↓</span></button><button id=\"result-backup\" class=\"outline\">개인용 이어하기 JSON</button><button id=\"save-json\" class=\"outline\">익명 통계 JSON 저장</button><p class=\"small\">샘플 또는 부분 집계는 이미지에도 표시돼요. 공유 전에 내용을 확인해 주세요.</p></div>\n    <div class=\"share-preview\"><canvas id=\"card\" width=\"1080\" height=\"1350\" aria-label=\"공유용 리캡 이미지 미리보기\"></canvas></div></section>\n</div>\n</main><footer class=\"end\"><span>✳ CRACK YEARBOOK · 2026</span><span>개인 제작 비공식 팬 도구<br>크랙 및 뤼튼과 무관 · 데이터는 내 브라우저에서 처리</span></footer>\n";panel.prepend(close);
+const close=document.createElement('button');close.className='yb-close';close.textContent='닫기 ×';panel.innerHTML="<header class=\"masthead\"><a class=\"wordmark\" href=\"#\"><span class=\"spark\">✳</span> CRACK YEARBOOK <span class=\"edition\">2026</span></a><span class=\"quiet\">v1.7.2 · 내 기기에서만 집계</span></header>\n<main>\n<section id=\"intro\" class=\"hero\">\n  <div><p class=\"kicker\">MY STORY ARCHIVE</p><h1>2026,<br><em>나의 이야기</em><br>보관소<span class=\"accent\">.</span></h1><p class=\"lead\">새로운 세계에 들어가고, 밤이 깊도록 이야기를 이어 갔던 나의 크랙 기록.</p>\n    <div id=\"scan-options\" class=\"options\">\n      <label class=\"check\"><input id=\"creators\" type=\"checkbox\"> 제작자 정보 추가 조회 <small>선택 · 작품별 상세 API 확인</small></label>\n      <label class=\"check\"><input id=\"crackers\" type=\"checkbox\"> 크래커 사용량도 집계하기 <small>선택 · 더 오래 걸려요</small></label>\n      <label class=\"check\"><input id=\"p-extra\" type=\"checkbox\" checked> 방 프로필로 페소 추정 <small>전체 집계용 · 방당 최대 1회, 처음 3개에서 정보가 없으면 종료</small></label>\n<label class=\"small\" for=\"call-names\">AI 답변 속 이름 빈도 · 선택 사항</label>\n<textarea id=\"call-names\" autocomplete=\"off\" maxlength=\"500\" rows=\"3\" placeholder=\"한유리, 유리, 율&#10;유나\" style=\"display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;color:#29243b;font:inherit;resize:vertical\"></textarea>\n<p class=\"small\">페소 순위만 보려면 비워 두세요. AI가 쓴 이름도 세려면 한 줄에 한 사람씩, 대표 이름과 별명을 쉼표로 나눠 입력해 주세요. 회색 예시는 집계되지 않아요. 이름 빈도는 공유 카드와 익명 통계에서 제외돼요.</p>\n<p class=\"small\" role=\"alert\" id=\"call-error\"></p>\n<p class=\"small\">첫 방 완료 후, 이후 10개 방마다 자동 저장합니다. 일시정지와 오류 때도 완료한 방까지 저장해요. 한 탭에서만 실행해 주세요.</p>\n<button class=\"primary\" id=\"resume\">이어하기 · 변경된 방 갱신</button><button class=\"outline\" id=\"resume-skip\">크래커 없이 이어하기</button>\n<button class=\"outline\" id=\"scan\">처음부터 새로 집계 <span>↗</span></button>\n      <div class=\"yb-backup\"><p role=\"status\" id=\"resume-notice\"></p>\n<strong>내 진행 기록</strong>\n<p class=\"small\">이어하기는 저장된 검색 이름과 옵션을 사용해요. 크래커 없이 이어하기는 이번에만 사용량 조회를 건너뛰어요. 새로 시작하면 이 계정의 저장본을 교체합니다. 이어하기 JSON에는 방 제목, ID, 시각, 페소 및 검색 이름, 선택 시 크래커 합계와 거래 구분용 해시가 담겨요. 개인 보관용이며 공유하지 마세요.</p>\n<div class=\"merge-actions\"><button class=\"outline\" id=\"partial\">저장분 결산 보기</button><button class=\"outline\" id=\"backup\">이어하기 JSON 저장</button><button class=\"outline\" id=\"restore\">이어하기 JSON 불러오기</button><button class=\"textbtn\" id=\"forget\">저장본 삭제</button></div>\n<input type=\"file\" accept=\".json,application/json\" id=\"resume-file\" hidden></div>\n<button class=\"outline\" id=\"import-replay\">기존 리캡 JSON 불러오기</button><input type=\"file\" accept=\".json,application/json\" id=\"import-file\" hidden>\n      <button class=\"outline\" id=\"sample\">샘플 미리보기</button>\n      <button class=\"textbtn\" id=\"diagnose\">페르소나 상세 진단 · v1.7.2</button>\n      <p id=\"source-status\" class=\"small\"></p>\n    </div>\n  </div>\n  <div class=\"cover\" aria-hidden=\"true\"><div class=\"cover-top\"><span>STORY ARCHIVE</span><span>✳</span></div><div class=\"cover-orbit\"><i></i><b>✳</b><i></i></div><div class=\"cover-year\">20<br>26<span>!</span></div><div class=\"cover-bottom\">MY YEAR<br>IN STORIES <span>↗</span></div></div>\n</section>\n<section id=\"progress\" class=\"panel progress\" hidden><div><p class=\"kicker\">READING YOUR YEAR</p><h2 id=\"progress-text\">준비 중…</h2><p id=\"progress-detail\" class=\"small\" role=\"status\"></p><p id=\"save-state\" role=\"status\" class=\"small\"></p><div id=\"progress-track\" class=\"track\"><i></i></div><p class=\"small\">집계 중 크랙 탭을 닫거나 새로고침하지 마세요. 원본 메시지는 저장하거나 제3자 서버에 보내지 않습니다.</p></div><button id=\"cancel\" class=\"outline\">저장하고 일시정지</button></section>\n<section id=\"problem\" class=\"panel problem\" hidden><h2>집계 안내</h2><p id=\"error-text\" role=\"alert\"></p><button id=\"retry\" class=\"outline\">처음으로</button><button class=\"outline\" id=\"quick-resume\">이어하기</button><button class=\"outline\" id=\"quick-resume-skip\">크래커 없이 이어하기</button><button class=\"outline\" id=\"quick-partial\">저장분 보기</button><button class=\"outline\" id=\"quick-save\">이어하기 JSON 저장</button></section>\n<section id=\"diagnostic\" class=\"panel\" hidden><p class=\"kicker\">PERSONA · FIELD CHECK</p><h2>페르소나 상세 진단 · v1.7.2</h2><p class=\"lead\" id=\"diagnostic-result\"></p><p id=\"preview-private\" class=\"small\"></p><p class=\"small\">진단은 체크 여부와 관계없이 최근 최대 3개 방의 상세 정보를 조회해요. 이 파일은 방과 사용자 메시지 응답의 필드명과 자료형만 포함해요. 계정 ID, 토큰, 대화 내용, 이름, URL 등의 값은 포함하지 않아요. 보내기 전 파일을 직접 열어 확인해도 돼요.</p><div class=\"diagnostic-actions\"><button id=\"save-diagnostic\" class=\"primary\">구조 진단 JSON 저장</button><button id=\"diagnostic-home\" class=\"outline\">처음으로</button></div></section>\n<div id=\"results\" hidden>\n  <div class=\"result-head\"><div><p class=\"kicker\">STORY ARCHIVE / 2026</p><h2>나의 이야기 기록<span class=\"accent\">.</span></h2><p id=\"report-period\" class=\"small\"></p></div><button id=\"reset\" class=\"outline\">처음으로</button></div>\n  <div id=\"warnings\" class=\"warning\" hidden></div>\n  <div class=\"metrics\">\n    <article class=\"metric primary-metric\"><p>내가 보낸 메시지</p><strong id=\"total\">—</strong><span>TURN(S)</span><div class=\"stamp\">✳</div></article>\n    <article class=\"metric\"><p>대화한 날</p><strong id=\"active\">—</strong><span>DAY(S)</span></article>\n    <article class=\"metric\"><p>대화한 캐릭터 그룹</p><strong id=\"character-count\">—</strong><span id=\"character-unit\">GROUP(S)</span></article>\n  </div>\n  <section class=\"panel peak-panel\"><div><p class=\"kicker\">가장 뜨거웠던 하루</p><h3 id=\"peak-day\">—</h3><p id=\"peak-day-count\" class=\"peak-count\"></p></div><div class=\"peak-stamp\">2026<br>♥</div></section>\n  <div class=\"twocol\" id=\"session-section\">\n    <section class=\"panel\"><div class=\"section-head\"><div><p class=\"kicker\">몰입 기록</p><h3>한 번 시작하면?</h3></div><span class=\"subtle\">SESSION</span></div>\n      <div class=\"stat-grid\"><div><p>한 세션당 중앙값</p><strong id=\"median-turns\">—</strong></div><div><p>1시간 내 최다</p><strong id=\"max-window\">—</strong></div><div><p>가장 길게 이어진 세션</p><strong id=\"longest\">—</strong></div><div><p>자정을 건넌 세션</p><strong id=\"midnight\">—</strong></div></div>\n      <p class=\"small\">메시지 사이 간격이 30분 이상이면 새 세션으로 구분해요. 세션 길이는 첫 메시지와 마지막 메시지의 시간 차이이며 실제 사용 시간은 아니에요.</p>\n    </section>\n    <section class=\"panel\"><div class=\"section-head\"><div><p class=\"kicker\">대화의 온도</p><h3>짧게, 또는 길게.</h3></div><span class=\"subtle\">TURN / SESSION</span></div><div id=\"session-bars\" class=\"distribution\"></div><p class=\"small\">1~5턴, 6~20턴, 21턴 이상 세션의 분포예요.</p><div class=\"night-note\"><strong id=\"night-percentage\">—</strong><div>자정~새벽 6시 이전에 보낸 메시지 비율</div></div></section>\n  </div>\n  <section class=\"panel story-panel\" id=\"origin-section\"><div class=\"section-head\"><div><p class=\"kicker\">이야기의 시작과 이어쓰기</p><h3>새 세계, 오래된 세계.</h3></div><span class=\"subtle\">ROOMS</span></div>\n    <div class=\"story-counts\"><div><strong id=\"new-rooms\">—</strong><p>2026년에 만들어진 방</p></div><div><strong id=\"old-rooms\">—</strong><p>2026년 전에 만들어진 방</p></div><div><strong id=\"unknown-rooms\">—</strong><p>방 생성일 미확인</p></div></div><div class=\"stacked\" id=\"story-stack\"></div><p class=\"small\">올해 메시지를 보낸 방을 방 생성일 기준으로 나눠요. 분기 방도 별도 방입니다.</p>\n  </section>\n  <section class=\"panel character-panel\"><div class=\"section-head\"><div><p class=\"kicker\">나의 최애 기록</p><h3>올해의 캐릭터</h3></div><span class=\"subtle\">TURN / CHARACTER</span></div>\n    <p class=\"small\" id=\"character-note\"></p>\n    <div id=\"character-coverage\" class=\"character-coverage\"></div>\n    <div class=\"merge-tools\">\n      <label class=\"merge-label\">이름 검색<input type=\"search\" id=\"character-search\" placeholder=\"캐릭터 / 작품 이름\"></label>\n      <label class=\"merge-label\">통합 또는 변경할 이름<input type=\"text\" id=\"merge-name\" maxlength=\"90\" placeholder=\"예: 안주한\"></label>\n      <div class=\"merge-actions\"><button class=\"primary\" id=\"merge-selected\" disabled>선택한 그룹 이름 변경/합치기</button><button class=\"outline\" id=\"reset-groups\">원래 그룹으로 초기화</button></div>\n      <p id=\"merge-status\" class=\"small\" role=\"status\"></p>\n    </div>\n    <ol id=\"character-list\" class=\"ranklist character-list\"></ol><p class=\"small\">여러 작품에서 동일 캐릭터를 만났다면 체크 후 이름을 입력해 합쳐 주세요. 선택한 그룹의 턴 수가 합산됩니다.</p>\n  </section>\n  <section class=\"panel creator-panel\"><div class=\"section-head\"><div><p class=\"kicker\">작품 너머의 취향</p><h3>올해의 제작자</h3></div><span class=\"subtle\">TURN / CREATOR</span></div>\n    <p id=\"creator-note\" class=\"small\"></p><div id=\"creator-coverage\" class=\"character-coverage\"></div>\n    <ol id=\"creator-list\" class=\"ranklist\"></ol>\n    <details class=\"creator-details\"><summary>제작자 직접 지정하기</summary><p class=\"small\">작품별로 제작자를 지정해 합산할 수 있어요. 캐릭터 통합과는 별도로 원래 작품 단위로 계산합니다.</p>\n      <div class=\"merge-tools\"><label class=\"merge-label\">작품 이름 검색<input type=\"search\" id=\"creator-search\" placeholder=\"대표 방 / 작품 이름\"></label>\n        <label class=\"merge-label\">기존 제작자 선택<select id=\"creator-target\"><option value=\"\">새 제작자 이름 입력</option></select></label>\n        <label class=\"merge-label\">새 제작자 이름<input id=\"creator-name\" maxlength=\"90\" placeholder=\"예: 329님\"></label>\n        <div class=\"merge-actions\"><button id=\"creator-assign\" class=\"primary\" disabled>선택 작품에 제작자 지정</button><button id=\"creator-clear\" class=\"outline\" disabled>선택 작품의 제작자 해제</button><button id=\"creator-reset\" class=\"outline\">제작자 지정 초기화</button></div>\n        <p id=\"creator-status\" class=\"small\" role=\"status\"></p>\n      </div>\n      <ol id=\"creator-work-list\" class=\"ranklist character-list\"></ol>\n    </details>\n  </section>\n  <section class=\"panel\" id=\"mentions\" hidden><p class=\"kicker\">이름을 불러 줘</p><h3>AI 답변에 등장한 이름</h3><p class=\"small\" id=\"call-summary\"></p><ol id=\"call-list\" class=\"ranklist\"></ol><p class=\"small\">모든 방의 대사와 서술을 함께 세요. 한 답변에 같은 사람의 이름이 여러 번 나와도 답변 수는 한 번만 올라가요. 겹치는 이름은 같은 위치에서 긴 이름을 우선해요. ‘유리창’처럼 다른 단어에 포함된 경우도 세며, {user}로 남은 표시는 이름에 더하지 않아요.</p></section>\n<section class=\"panel persona\"><div class=\"section-head\"><div><p class=\"kicker\">나의 또 다른 이름</p><h3>올해의 페르소나</h3></div><span id=\"persona-badge\" class=\"subtle\">구조 확인 필요</span></div>\n    <p id=\"p-summary\" class=\"small\"></p>\n<p class=\"small\">내가 보낸 1턴을 1회로 세고 같은 이름은 합쳐요. 방 설정은 현재 채팅 프로필 이름으로 과거 사용량을 추정해요. 직접 입력한 항목은 입력값을 우선해요. 중간에 페소를 바꾼 경우 실제와 다를 수 있어요.</p>\n<details id=\"p-edit\"><summary>방별 페소 확인 · 직접 묶기</summary>\n<p class=\"small\">검색 결과에 보이는 항목에만 적용돼요. 비워서 적용하면 분류를 해제해요. 새로고침하면 사라집니다.</p>\n<div class=\"p-tools\"><input id=\"p-filter\" placeholder=\"작품 또는 방 제목 검색\"><label><input type=\"checkbox\" id=\"p-missing\" checked> 미분류만</label><input id=\"p-name\" maxlength=\"60\" placeholder=\"페소 이름\" list=\"p-names\"><datalist id=\"p-names\"></datalist><button class=\"outline\" id=\"p-apply\">검색 결과에 적용</button><button class=\"outline\" id=\"p-undo\" disabled>되돌리기</button></div>\n<div id=\"p-rows\"></div></details>\n<button class=\"textbtn\" id=\"persona-diagnose\">페르소나 상세 진단 · v1.7.2</button>\n<ol id=\"persona-list\" class=\"ranklist\" hidden></ol>\n  </section>\n  <section id=\"cash-section\" class=\"panel cash\" hidden><div><p class=\"kicker\">CRACKERS</p><h3>올해 사용한 크래커</h3><p class=\"small\">조회된 차감 내역을 합산한 추정치 · 결제 금액이 아니에요.</p></div><strong id=\"cash\">—</strong></section>\n  <section class=\"panel share\"><div><p class=\"kicker\">MY YEARBOOK CARD</p><h3>올해를 한 장에.</h3><p class=\"lead\">내 마음에 드는 색으로 이야기 보관증을 꾸며 보세요. 4:5 비율 PNG로 저장할 수 있어요.</p>\n    <label class=\"theme-label\">카드 테마</label>\n    <div class=\"themes\" role=\"group\" aria-label=\"카드 테마\">\n      <button class=\"theme-choice\" data-theme=\"juhan-blue\" aria-pressed=\"true\"><i class=\"swatch juhan-blue\"></i>주한블루</button>\n      <button class=\"theme-choice\" data-theme=\"juyuso-pink\" aria-pressed=\"false\"><i class=\"swatch juyuso-pink\"></i>주유소핑크</button>\n      <button class=\"theme-choice\" data-theme=\"yuri-black\" aria-pressed=\"false\"><i class=\"swatch yuri-black\"></i>유리블랙</button>\n    </div>\n    <label class=\"check\" id=\"share-character-label\" hidden><input type=\"checkbox\" id=\"share-character\"> 최애 캐릭터 이름 표시</label>\n    <label class=\"check\" id=\"share-creator-label\" hidden><input type=\"checkbox\" id=\"share-creator\"> 최애 제작자 이름 표시</label>\n    <label class=\"check\" id=\"share-persona-label\" hidden><input type=\"checkbox\" id=\"share-persona\"> 페르소나 이름 표시</label>\n    <label class=\"check\" id=\"share-cash-label\" hidden><input type=\"checkbox\" id=\"share-cash\"> 크래커 사용량 표시</label>\n    <button id=\"save-png\" class=\"primary\">PNG 저장 <span>↓</span></button><button id=\"result-backup\" class=\"outline\">개인용 이어하기 JSON</button><button id=\"save-json\" class=\"outline\">익명 통계 JSON 저장</button><p class=\"small\">샘플 또는 부분 집계는 이미지에도 표시돼요. 공유 전에 내용을 확인해 주세요.</p></div>\n    <div class=\"share-preview\"><canvas id=\"card\" width=\"1080\" height=\"1350\" aria-label=\"공유용 리캡 이미지 미리보기\"></canvas></div></section>\n</div>\n</main><footer class=\"end\"><span>✳ CRACK YEARBOOK · 2026</span><span>개인 제작 비공식 팬 도구<br>크랙 및 뤼튼과 무관 · 데이터는 내 브라우저에서 처리</span></footer>\n";panel.prepend(close);
 launch.onclick=()=>{panel.hidden=false;launch.hidden=true;};close.onclick=()=>{if(running&&!confirm('완료한 방까지 저장하고 닫을까요?'))return;if(running)stop();panel.hidden=true;launch.hidden=false;};
 panel.querySelector('.wordmark').addEventListener('click',e=>{e.preventDefault();if(!running)home();});
 'use strict';
@@ -68,7 +68,7 @@ const collectYearbook = async function(runId, includeCrackers, mode="report", in
     try{GM_setValue(storeKey,value)}
     catch{throw fail('기기 저장 실패 · 저장 공간과 템퍼몽키 권한을 확인해 주세요.',true)}
     lastSaved=checkpoint.entries.size;unsaved=0;dirty=false;
-    progressUpdate({runId,saved:lastSaved});
+    progressUpdate({runId,saved:lastSaved,cashSaved:checkpoint.cash?.page});
   }
   function changed(force=false){
     dirty=true;
@@ -81,7 +81,7 @@ const collectYearbook = async function(runId, includeCrackers, mode="report", in
     try{
       const profile=await read('crack-api/profiles',{},true);
       if(profile?._id!==accountId)throw fail('계정이 변경되어 중단했어요. 원래 계정으로 로그인한 뒤 이어가세요.',true);
-    }catch(e){abortCheck();throw Object.assign(fail(e.message||'계정을 재확인하지 못했어요.',true),{session:true})}
+    }catch(e){abortCheck();throw Object.assign(fail(e.message||'계정을 재확인하지 못했어요.',true),{session:true,httpStatus:e.httpStatus})}
   }
   let listing=false, listPages=0,roomPages=0,rawRooms=0;
   async function heartbeat(){
@@ -211,7 +211,7 @@ const collectYearbook = async function(runId, includeCrackers, mode="report", in
     if(mode==='diagnose'){
       // Shape-only report: no response values, URLs containing IDs, raw bodies,
       // credentials, account identifiers or persona names are copied to the result.
-      const result={format:'crack-yearbook/persona-schema-1',version:'1.7.1',samples:[]};
+      const result={format:'crack-yearbook/persona-schema-1',version:'1.7.2',samples:[]};
       function schema(rows){
         const types=new Map(), candidate=/persona|profile|speaker|sender|author|participant|player|userCharacter|userAvatar|userProfile|roleplay|character|identity|setting|metadata|config/i;
         const blocked=/token|secret|password|cookie|authorization|email|phone|address|content|prompt|description|biography|body|messageText|dialogue|text/i;
@@ -299,6 +299,7 @@ const collectYearbook = async function(runId, includeCrackers, mode="report", in
       checkpoint=unpack(JSON.parse(raw),ownerTag);
       if(mode==='backup')return {backup:raw};
       ({names,includeCrackers,includeCreators,extraPersona}=checkpoint);
+      if(mode==='skipCash')includeCrackers=false;
       lastSaved=checkpoint.entries.size;
       if(partial){includeCrackers=false;includeCreators=false;note('저장된 방만 표시해요. 추가 조회와 편집은 일부 반영되지 않을 수 있어요.')}
     }
@@ -470,39 +471,6 @@ const collectYearbook = async function(runId, includeCrackers, mode="report", in
     if(quality.estimatedDates)note('일부 날짜는 메시지 ID에서 추정했어요.');
     if(quality.branchExcluded)note('분기 복사본 또는 소유권 불명 메시지를 보수적으로 제외했어요.');
     if(quality.unknownRole)note('메시지 역할이 불명확한 항목을 제외했어요.');
-    if(includeCrackers){
-      progressText='크래커 사용 내역 확인 중';
-      let total=0, missing=0;const seen=new Set(), pageMarks=new Set();
-      try{
-        for(let page=1;page<=10000;page++){
-          progressText='크래커 사용 내역 '+page+'쪽';
-          const data=await read('crack-cash/crackers/history',{limit:20,type:'all',page});
-          const rows=Array.isArray(data)?data:data?.items??data?.histories;
-          if(!Array.isArray(rows))throw fail('크래커 목록 형식이 달라졌어요.');
-          if(rows.length===0){crackerTotal=total;break}
-          const pageKeys=rows.map(r=>r._id||r.id||r.historyId||r.transactionId);
-          const marker=JSON.stringify(pageKeys);
-          if(pageKeys.every(Boolean)&&pageMarks.has(marker))throw fail('크래커 페이지 중복');
-          if(pageKeys.every(Boolean))pageMarks.add(marker);
-          for(let i=0;i<rows.length;i++){
-            const r=rows[i],k=pageKeys[i];
-            if(k&&seen.has(k))continue;if(k)seen.add(k);
-            const {t}=timestamp(r);
-            if(!Number.isFinite(t)){missing++;continue}
-            if(t<start||t>=cutoff||r.isConsumed===false||r.isConsumed==='false')continue;
-            if(r.product&&!/cracker/i.test(String(r.product)))continue;
-            const amount=r.balance?.total??r.crackerQuantity??r.quantity??r.amount;
-            const value=amount==null?NaN:Number(String(amount).replaceAll(',',''));
-            const consumed=truthy(r.isConsumed)||value<0||/consum|usage|used|차감|사용|소모/i.test([r.consumedType,r.type,r.transactionType,r.title].join(' '));
-            if(!consumed)continue;
-            if(!Number.isFinite(value)){missing++;continue}
-            total+=Math.abs(value);
-          }
-          if(data.hasNext===false||rows.length<20){crackerTotal=total;break}
-        }
-        if(missing||crackerTotal===null){note('크래커 내역 일부를 확인하지 못해 사용량을 표시하지 않아요.');crackerTotal=null}
-      }catch(e){if(e.fatal)throw e;abortCheck();note('크래커 사용량 조회 실패: 금액 항목을 제외했어요.')}
-    }
     progressText='계정과 집계 결과 확인 중';
     if(!partial&&(await read('crack-api/profiles'))?._id!==me._id)throw fail('계정이 변경되어 집계를 중단했어요.',true);
     const creatorLookup={requested:!!includeCreators,queries:0,failed:0,stopped:false};
@@ -528,18 +496,18 @@ const collectYearbook = async function(runId, includeCrackers, mode="report", in
           // Core totals were already verified. Stop extra requests rather than
           // retrying a denied or rate-limited creator endpoint.
           if(e.session||currentToken()!==accountToken)throw e;
-          if(e.httpStatus===401||e.httpStatus===403||e.httpStatus===429){creatorLookup.stopped=true;break}
+          if(e.httpStatus===401||e.httpStatus===403||e.httpStatus===429){creatorLookup.denied=true;creatorLookup.stopped=true;break}
           if(e.fatal)throw e;
           if(++consecutiveErrors>=5){creatorLookup.stopped=true;break}
         }
       }
     }
     await verifySession();
-    let hits=0;
+    let hits=0,detailDenied=false;
     for(const row of personaRows){
       const record=checkpoint.entries.get(row.roomId);
       if(!row.ref&&record?.profile&&extraPersona){row.ref=record.profile;row.source='방 설정';hits++}
-      if(!partial&&!row.ref&&extraPersona&&!detailStopped&&!creatorLookup.stopped&&/^[A-Za-z0-9_-]{1,180}$/.test(row.roomId)){
+      if(!partial&&!row.ref&&extraPersona&&!detailStopped&&!creatorLookup.denied&&/^[A-Za-z0-9_-]{1,180}$/.test(row.roomId)){
         progressText='페르소나 방 설정 확인 · '+(++detailCount)+'번째 방';
         try{
           const data=await read('crack-gen/v3/chats/'+row.roomId);
@@ -551,7 +519,7 @@ const collectYearbook = async function(runId, includeCrackers, mode="report", in
           if(!hits&&detailCount>=3)detailStopped=true;
         }catch(e){
           abortCheck();if(e.session||currentToken()!==accountToken||e.fatal&&!e.httpStatus)throw e;
-          detailStopped=true;
+          detailDenied=[401,403,429].includes(e.httpStatus);detailStopped=true;
         }
       }
       delete row.roomId;
@@ -563,6 +531,75 @@ const collectYearbook = async function(runId, includeCrackers, mode="report", in
       delete row.ref;
     }
     await verifySession();
+    // Finish and save room metadata before the optional, potentially long history scan.
+    if(!partial)flush();
+    if(includeCrackers&&(creatorLookup.denied||detailDenied)){
+      note('추가 조회가 중단되어 크래커 사용량은 건너뛰었어요.');
+    }else if(includeCrackers){
+      const hash=async value=>{
+        const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ownerTag+JSON.stringify(value)));
+        return Array.from(new Uint8Array(buf),x=>x.toString(16).padStart(2,'0')).join('');
+      };
+      async function history(page,checking=false){
+        progressText=(checking?'크래커 저장 위치 확인 ':'크래커 사용 내역 ')+page+'쪽';
+        const data=await read('crack-cash/crackers/history',{limit:20,type:'all',page});
+        const rows=Array.isArray(data)?data:data?.items??data?.histories;
+        if(!Array.isArray(rows))throw fail('크래커 목록 형식이 달라졌어요.');
+        const keys=await Promise.all(rows.map(r=>{
+          const id=r._id||r.id||r.historyId||r.transactionId;
+          return id?hash(id):null;
+        }));
+        const end=data.hasNext===false||rows.length<20;
+        const signature=await hash([end,keys,rows.map(r=>[timestamp(r).t,r.isConsumed,r.product,r.balance?.total,r.crackerQuantity,r.quantity,r.amount,r.type,r.consumedType,r.transactionType,r.title])]);
+        return {rows,keys,signature,end};
+      }
+      try{
+        let state=checkpoint.cash;
+        const first=await history(1,!!state);
+        if(state){
+          const last=state.first===first.signature?(state.page===1?first:await history(state.page,true)):null;
+          if(!last||last.signature!==state.last){
+            state=null;delete checkpoint.cash;dirty=true;
+            progressUpdate({runId,saved:lastSaved});
+          }
+        }
+        if(!state)state={page:0,first:first.signature,last:'',seen:[],marks:[],total:0,missing:0,done:false};
+        const seen=new Set(state.seen),marks=new Set(state.marks);
+        for(let page=state.page+1;!state.done&&page<=10000;page++){
+          const {rows,keys:pageKeys,signature,end}=page===1?first:await history(page);
+          const mark=await hash(pageKeys);
+          if(rows.length&&pageKeys.every(Boolean)&&marks.has(mark))throw fail('크래커 페이지 중복');
+          let total=state.total,missing=state.missing;
+          const added=[];
+          for(let i=0;i<rows.length;i++){
+            const r=rows[i],k=pageKeys[i];
+            if(k&&seen.has(k))continue;if(k){seen.add(k);added.push(k)}
+            const {t}=timestamp(r);
+            if(!Number.isFinite(t)){missing++;continue}
+            if(t<start||t>=cutoff||r.isConsumed===false||r.isConsumed==='false')continue;
+            if(r.product&&!/cracker/i.test(String(r.product)))continue;
+            const amount=r.balance?.total??r.crackerQuantity??r.quantity??r.amount;
+            const value=amount==null?NaN:Number(String(amount).replaceAll(',',''));
+            const consumed=truthy(r.isConsumed)||value<0||/consum|usage|used|차감|사용|소모/i.test([r.consumedType,r.type,r.transactionType,r.title].join(' '));
+            if(!consumed)continue;
+            if(!Number.isFinite(value)){missing++;continue}
+            total+=Math.abs(value);
+          }
+
+          state.seen.push(...added);
+          if(rows.length&&pageKeys.every(Boolean)){marks.add(mark);state.marks.push(mark)}
+          Object.assign(state,{page,last:signature,total,missing,done:end});
+          checkpoint.cash=state;dirty=true;
+          if(page===1||page%50===0||end)flush();
+        }
+        if(!state.done||state.missing)note('크래커 내역 일부를 확인할 수 없어 사용량을 표시하지 않아요.');
+        else crackerTotal=state.total;
+      }catch(e){
+        abortCheck();
+        if(e.fatal)throw e;
+        note('크래커 내역 조회 실패 · 저장한 쪽까지 보존하고 사용량은 제외했어요.');
+      }
+    }
     // Session = consecutive eligible user messages with gaps strictly below 30 minutes.
     // Compute after all rooms so switching rooms does not artificially create extra sessions.
     times.sort((a,b)=>a-b);const lengths=[],spans=[];
@@ -600,6 +637,10 @@ const collectYearbook = async function(runId, includeCrackers, mode="report", in
       scanState.emergency=()=>JSON.stringify({...checkpoint,entries:[...checkpoint.entries]});
     }
     if(listing)reason+=' · '+progressText+' · 발견 '+quality.roomsFound+'개 · 요청 '+requests+'회';
+    if(e.httpStatus===401)reason+=' · 크랙에서 원래 계정의 로그인을 확인한 후 이어가세요.';
+    if(checkpoint&&progressText.startsWith('크래커')){
+      reason+=' · 크래커 '+(checkpoint.cash?.page||0)+'쪽까지 처리했어요. 사용량이 필요 없으면 크래커 없이 이어하기를 누르세요.';
+    }
     if(checkpoint&&!listing)reason+=' · 기기에 저장된 방 '+lastSaved+'개. 완료하지 못한 방은 이어할 때 다시 읽어요.';
     throw new Error(reason);
   }
@@ -995,7 +1036,7 @@ function displayDiagnostic(result,preview){
   $('diagnostic-result').style.whiteSpace='pre-line';
   set('diagnostic-result',lines.join('\n'));
 }
-$('save-diagnostic').addEventListener('click',()=>{if(diagnostic)saveBlob(new Blob([JSON.stringify(diagnostic,null,2)],{type:'application/json'}),'Crack-Yearbook-persona-schema-v1.7.1.json')});
+$('save-diagnostic').addEventListener('click',()=>{if(diagnostic)saveBlob(new Blob([JSON.stringify(diagnostic,null,2)],{type:'application/json'}),'Crack-Yearbook-persona-schema-v1.7.2.json')});
 $('diagnostic-home').addEventListener('click',()=>report?render(report,demo):home());
 function parseAliases(value){
   const seen=new Set(),groups=[];
@@ -1019,6 +1060,10 @@ function unpack(data,owner){
   const str=x=>typeof x==='string'&&x.length<=500;
   if(!Array.isArray(data.entries)||data.entries.length>100000||!integer(data.found)||!Number.isFinite(data.through)||!Array.isArray(data.names)||!['includeCrackers','includeCreators','extraPersona'].every(k=>typeof data[k]==='boolean'))invalid();
   if(!data.names.every(g=>Array.isArray(g)&&g.length&&g.every(v=>str(v)&&v.trim())))invalid();
+  if(data.cash!=null){
+    const c=data.cash,digest=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+    if(!integer(c.page)||c.page<1||c.page>10000||!digest(c.first)||!digest(c.last)||typeof c.done!=='boolean'||!Number.isFinite(c.total)||c.total<0||!integer(c.missing)||!Array.isArray(c.seen)||!c.seen.every(digest)||!Array.isArray(c.marks)||!c.marks.every(digest))invalid();
+  }
   const aliases=new Set(data.names.flat());
   if(data.names.flat().join(',').length>500)invalid();
   const entries=new Map();
@@ -1035,7 +1080,7 @@ function unpack(data,owner){
   }
   return {...data,entries};
 }
-for(const [id,action] of Object.entries({resume:'resume','quick-resume':'resume',partial:'partial','quick-partial':'partial',backup:'backup','quick-save':'backup','result-backup':'backup',forget:'forget'})){
+for(const [id,action] of Object.entries({'resume-skip':'skipCash','quick-resume-skip':'skipCash',resume:'resume','quick-resume':'resume',partial:'partial','quick-partial':'partial',backup:'backup','quick-save':'backup','result-backup':'backup',forget:'forget'})){
   $(id).onclick=()=>{
     if(id==='quick-save'&&scanState.emergency){
       saveBlob(new Blob([scanState.emergency()],{type:'application/json'}),'Crack-Yearbook-2026-PRIVATE-resume.json');
@@ -1083,7 +1128,7 @@ async function scan(mode='report',imported=null){
 }
 function progressUpdate(message){
  if(!running||message.runId!==runId)return {ok:false};
- if(message.saved!=null){set('save-state','자동 저장 완료 · '+fmt(message.saved)+'개 방');return {ok:true}}
+ if(message.saved!=null){set('save-state','자동 저장 완료 · '+fmt(message.saved)+'개 방'+(message.cashSaved?' · 크래커 '+fmt(message.cashSaved)+'쪽':''));return {ok:true}}
  set('progress-text',String(message.text));
  const info=['요청 '+fmt(message.requests||0)+'회'];
  if(message.listing){
